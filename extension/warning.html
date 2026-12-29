@@ -1,0 +1,28 @@
+﻿<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Phishing Warning - PhishGuard</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #450a0a; color: #fee2e2; display: grid; place-items: center; min-height: 90vh; margin: 0; }
+    .box { max-width: 560px; background: #7f1d1d; padding: 28px; border-radius: 12px; border: 1px solid #ef4444; }
+    button { padding: 10px 14px; border: none; border-radius: 6px; margin-right: 8px; cursor: pointer; font-weight: 600; }
+    #back { background: #fff; color: #7f1d1d; }
+    #report { background: #f59e0b; color: #111; }
+    #proceed { background: transparent; color: #fecaca; border: 1px solid #fca5a5; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>Warning: Potential Phishing Link Blocked</h1>
+    <p id="target"></p>
+    <h3>Why this link was blocked:</h3>
+    <ul id="reasons"></ul>
+    <button id="back">Go Back Safely</button>
+    <button id="report">Report False Positive</button>
+    <button id="proceed">Proceed Anyway</button>
+    <p id="status"></p>
+  </div>
+  <script src="warning.js"></script>
+</body>
+</html>

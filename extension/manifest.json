@@ -1,0 +1,13 @@
+﻿{
+  "manifest_version": 3,
+  "name": "PhishGuard Link Checker",
+  "version": "1.0.0",
+  "description": "Checks clicked links against the PhishGuard API before opening.",
+  "permissions": ["storage", "tabs"],
+  "host_permissions": ["<all_urls>"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    { "matches": ["<all_urls>"], "js": ["content.js"], "run_at": "document_idle" }
+  ],
+  "action": { "default_popup": "popup.html" }
+}

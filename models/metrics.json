@@ -1,0 +1,36 @@
+{
+  "version": "1.0.0",
+  "f1": 1.0,
+  "precision": 1.0,
+  "recall": 1.0,
+  "confusion_matrix": [
+    [
+      113,
+      0
+    ],
+    [
+      0,
+      112
+    ]
+  ],
+  "features": [
+    "url_length",
+    "hostname_length",
+    "path_length",
+    "num_dots",
+    "num_hyphens",
+    "num_digits",
+    "num_subdomains",
+    "has_at_symbol",
+    "has_ip_host",
+    "is_https",
+    "has_punycode",
+    "suspicious_token_count",
+    "suspicious_tld",
+    "entropy",
+    "brand_lookalike_dist",
+    "is_brand_lookalike"
+  ],
+  "test_samples": 225,
+  "trained_at": "2026-12-29T03:04:33.423282+00:00"
+}

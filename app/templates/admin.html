@@ -1,0 +1,103 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>PhishGuard Admin Console</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; padding: 24px; }
+    .container { max-width: 1180px; margin: 0 auto; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 16px; margin-bottom: 20px; }
+    .metric { font-size: 28px; font-weight: 700; color: #38bdf8; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #334155; vertical-align: top; }
+    .badge { padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .safe { background: #065f46; color: #a7f3d0; }
+    .phishing { background: #7f1d1d; color: #fecaca; }
+    input, select, button { padding: 8px 10px; border-radius: 6px; border: 1px solid #475569; background: #0f172a; color: #e2e8f0; }
+    button { background: #2563eb; border: none; cursor: pointer; font-weight: 600; }
+    form.inline { display: flex; gap: 8px; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>PhishGuard Admin Console</h1>
+    <p>Real-time URL verdict monitoring, allow/block lists, staff false-positive reports, and model metrics.</p>
+    <div class="grid">
+      <div class="card"><div>Model Version</div><div class="metric">v{{ metrics.version or '1.0.0' }}</div></div>
+      <div class="card"><div>F1 Score</div><div class="metric">{{ metrics.f1 or '—' }}</div></div>
+      <div class="card"><div>Precision</div><div class="metric">{{ metrics.precision or '—' }}</div></div>
+      <div class="card"><div>Recall</div><div class="metric">{{ metrics.recall or '—' }}</div></div>
+    </div>
+    <div class="card">
+      <h2>Optional AI Explanation Key (OpenRouter / NVIDIA NIM)</h2>
+      <form class="inline" method="post" action="/admin/ai-settings">
+        <select name="provider">
+          <option value="none" {% if ai_provider == 'none' %}selected{% endif %}>Local ML Only (No Key Required)</option>
+          <option value="openrouter" {% if ai_provider == 'openrouter' %}selected{% endif %}>OpenRouter</option>
+          <option value="nvidia_nim" {% if ai_provider == 'nvidia_nim' %}selected{% endif %}>NVIDIA NIM</option>
+        </select>
+        <input type="password" name="api_key" placeholder="Enter your own API key (session only)" />
+        <button type="submit">Save</button>
+      </form>
+      <p style="font-size:12px;color:#94a3b8;">Status: {{ 'Configured in memory' if ai_configured else 'Using local explainable model' }}. Keys are never saved to disk.</p>
+    </div>
+    <div class="card">
+      <h2>Allow & Block Lists</h2>
+      <form class="inline" method="post" action="/admin/lists" style="margin-bottom:12px;">
+        <input type="text" name="domain" placeholder="example.com" required />
+        <select name="list_type">
+          <option value="allow">Allowlist</option>
+          <option value="block">Blocklist</option>
+        </select>
+        <input type="text" name="note" placeholder="Reason / note" />
+        <button type="submit">Add / Update</button>
+      </form>
+      <table>
+        <thead><tr><th>Domain</th><th>List</th><th>Note</th></tr></thead>
+        <tbody>{% for row in lists %}<tr><td>{{ row.domain }}</td><td>{{ row.list_type }}</td><td>{{ row.note }}</td></tr>{% endfor %}</tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2>Recent Verdict History</h2>
+      <table>
+        <thead><tr><th>Time</th><th>User</th><th>Domain / URL</th><th>Verdict</th><th>Score</th><th>Reasons</th></tr></thead>
+        <tbody>
+          {% for v in verdicts %}
+          <tr>
+            <td>{{ v.created_at[:19] }}</td><td>{{ v.username }}</td>
+            <td><strong>{{ v.domain }}</strong><br><small>{{ v.url[:70] }}</small></td>
+            <td><span class="badge {{ v.verdict }}">{{ v.verdict }}</span><br><small>{{ v.source }}</small></td>
+            <td>{{ v.score }}</td>
+            <td><ul>{% for r in v.reasons %}<li>{{ r }}</li>{% endfor %}</ul></td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6">No scans recorded yet. Test a URL via the browser extension or API.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2>Top Flagged Domains</h2>
+      <table>
+        <thead><tr><th>Domain</th><th>Blocked Count</th></tr></thead>
+        <tbody>
+          {% for t in top_flagged %}<tr><td>{{ t.domain }}</td><td>{{ t.hits }}</td></tr>
+          {% else %}<tr><td colspan="2">No flagged domains yet.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2>Staff False-Positive Reports</h2>
+      <table>
+        <thead><tr><th>Time</th><th>User</th><th>URL</th><th>Note</th></tr></thead>
+        <tbody>
+          {% for r in reports %}<tr><td>{{ r.created_at[:19] }}</td><td>{{ r.username }}</td><td>{{ r.url }}</td><td>{{ r.note }}</td></tr>
+          {% else %}<tr><td colspan="4">No false-positive reports submitted yet.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</body>
+</html>
